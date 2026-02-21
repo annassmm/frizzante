@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>Giovanni Ti Amo - Bolle nell'aria</title>
+    <style>
+        /* ================================================== */
+        /*            НАСТРОЙКИ ВНЕШНЕГО ВИДА                */
+        /* ================================================== */
+        :root {
+            --bg-color: #f9f5f0;
+            --text-color: #000000;
+            --original-color: #000000;
+            --translation-color: #5d6d7e;
+            --tooltip-bg: #000000;
+            --tooltip-text: #f0f0f0;
+            --accent-color: #b76e79;
+            
+            --font-size-original: 1.4rem;
+            --font-size-translation: 1.1rem;
+            --font-size-tooltip: 0.9rem;
+            --line-height: 1.2;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: var(--line-height);
+            margin: 0;
+            padding: 20px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .song {
+            display: flex;
+            flex-direction: column;
+            gap: 0.1rem;
+            margin-top: 20px;
+        }
+
+        .verse-block {
+            display: flex;
+            flex-direction: column;
+            padding-left: 15px;
+            margin: 0px;
+        }
+
+        .original {
+            font-weight: bold;
+            font-size: var(--font-size-original);
+            color: var(--original-color);
+            margin: 0 0 2px 0;
+            line-height: 1.4;
+            text-transform: lowercase;
+        }
+
+        .translation {
+            font-style: italic;
+            font-size: var(--font-size-translation);
+            color: var(--translation-color);
+            margin: 0 0 10px 0;
+            opacity: 0.9;
+            text-transform: lowercase;
+        }
+
+        .tooltip-word {
+    display: inline-block;
+    background-color: rgba(183, 110, 121, 0.1);  /* Прозрачно-розовый (20% непрозрачности) */
+    cursor: help;
+    position: relative;
+    color: inherit;
+    transition: all 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+    line-height: 1;
+    margin: 0;
+    padding: 2px 0;              /* Небольшой отступ сверху и снизу для красоты */
+    border-radius: 3px;           /* Слегка скругленные уголки */
+} 
+.tooltip-word:hover {
+     background-color: #000000;  /* Черный фон */
+    color: #FFFFFF;             /* Белый текст */
+    border-radius: 3px;         /* Оставляем скругление */
+}
+
+        .tooltip-word:hover {
+            color: var(--accent-color);
+            border-bottom-color: var(--accent-color);
+        }
+
+        .tooltip-word .tooltip-content {
+            visibility: hidden;
+            opacity: 0;
+            width: 220px;
+            background-color: var(--tooltip-bg);
+            color: var(--tooltip-text);
+            text-align: left;
+            border-radius: 8px;
+            padding: 8px 12px;
+            position: absolute;
+            z-index: 1000;
+            bottom: 130%;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            font-size: var(--font-size-tooltip);
+            font-style: normal;
+            font-weight: normal;
+            line-height: 1.5;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+            white-space: normal;
+            word-wrap: break-word;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .tooltip-word .tooltip-content::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -6px;
+            border-width: 6px;
+            border-style: solid;
+            border-color: var(--tooltip-bg) transparent transparent transparent;
+        }
+
+        .tooltip-word:hover .tooltip-content {
+            visibility: visible;
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (hover: none) and (pointer: coarse) {
+            .tooltip-word:active .tooltip-content {
+                visibility: visible;
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 15px; }
+            :root {
+                --font-size-original: 1.2rem;
+                --font-size-translation: 1rem;
+            }
+            .tooltip-word .tooltip-content {
+                width: 180px;
+                font-size: 0.8rem;
+                left: 0;
+                transform: translateX(-10%) translateY(10px);
+            }
+            .tooltip-word:hover .tooltip-content {
+                transform: translateX(-10%) translateY(0);
+            }
+            .tooltip-word .tooltip-content::after {
+                left: 20%;
+            }
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-style: italic;
+            font-weight: normal;
+            color: var(--translation-color);
+             opacity: 0.5;
+            margin: 25px 0 5px 0;
+            letter-spacing: 1px;
+            padding-left: 15px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: var(--original-color);
+            text-align: center;
+            /*border-bottom: 2px solid var(--accent-color);*/
+            padding-bottom: 1px;
+            margin-bottom: 1px;   
+            margin-top: 0px;
+        }
+        .subtitle {
+            text-align: center;
+            color: var(--translation-color);
+            font-style: italic;
+            margin-top: 0px;
+            margin-bottom: 30px;
+        }
+
+        .note {
+            text-align: center;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-top: 30px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <h1>FRIZZANTE</h1>
+    <div class="subtitle">(буквально:шипучий/газированный)</div>
+    
+    
+    <div class="song">
+        <!-- STROFA 1 / КУПЛЕТ 1 -->
+	 <div class="section-title"> [STROFA] </div>
+        <div class="verse-block">
+            <div class="original">
+                <span class="tooltip-word">Ti va<span class="tooltip-content">Va — форма глагола "andare" (прийти). "Ti va" — хочешь?, не против?, как насчет?</span></span>    
+                 di             
+                <span class="tooltip-word">uscire<span class="tooltip-content">uscire — выходить, гулять (глагол 3 спряжения)</span></span>?
+            </div>
+            <div class="translation">
+                Хочешь выйти (погулять)?
+            </div>
+        </div>
+
+        <div class="verse-block">
+            <div class="original">
+            So che mi
+                <span class="tooltip-word">puoi<span class="tooltip-content">POTERE(мочь)-io posso, tu puoi, lui/lei può, noi possiamo, voi potete, loro possono.</span></span> 
+                <span class="tooltip-word">ferire<span class="tooltip-content">FERIRE(ранить)- io ferisco,
+tu ferisci, 
+lui/lei ferisce,
+noi feriamo, 
+voi ferite,
+loro feriscono</span></span>, 
+ma
+                <span class="tooltip-word">va bene<span class="tooltip-content">va bene — всё в порядке, хорошо (устойчивое выражение)</span></span> 
+            </div>
+            <div class="translation">
+                Я знаю, что ты можешь меня ранить, но всё в порядке
+            </div>
+        </div>
+
+        <div class="verse-block">
+            <div class="original">
+                Ti va?
+            </div>
+            <div class="translation">
+                Хочешь?
+            </div>
+        </div>
+
+        <div class="verse-block">
+            <div class="original">
+                Tra le case, 
+                <span class="tooltip-word">camminare<span class="tooltip-content">camminare — гулять, ходить пешком</span></span>, 
+                <span class="tooltip-word">sognare<span class="tooltip-content">sognare — мечтать, видеть сны</span></span> 
+                <span class="tooltip-word">proprietà<span class="tooltip-content">proprietà — собственность, имущество; здесь в переносном смысле</span></span>
+            </div>
+            <div class="translation">
+                Бродить между домов и мечтать о своем уголке
+            </div>
+        </div>
+
+        <!-- PRE-RITORNELLO / ПРЕДПРИПЕВ -->
+        <div class="section-title">[PRE-RITORNELLO]</div>
+        
+        <div class="verse-block">
+            <div class="original">
+             Nella
+                <span class="tooltip-word">migliore<span class="tooltip-content">migliore — лучший (степени сравнения: buono-migliore-ottimo)</span></span> 
+                delle
+                <span class="tooltip-word">ipotesi<span class="tooltip-content">ipotesi — гипотеза, предположение (женский род, неизменяемое- всегда во мн.ч., меняются только артикли)</span></span> 
+               <span class="tooltip-word">dirai<span class="tooltip-content">DIRE(сказать)—futuro semplice:io dirò, tu dirai, lui/lei dirà, noi diremo, voi direte, loro diranno</span></span>
+               di no
+            </div>
+            <div class="translation">
+                В лучшем случае ты скажешь "нет"
+            </div>
+        </div>
+
+        <div class="verse-block">
+            <div class="original">
+              Nella  
+                <span class="tooltip-word">peggiore<span class="tooltip-content">peggiore — худший (степени сравнения: cattivo-peggiore-pessimo)</span></span>
+            </div>
+            <div class="translation">
+                В худшем...
+            </div>
+        </div>
+
+        <!-- RITORNELLO / ПРИПЕВ -->
+        <div class="section-title">[RITORNELLO]</div>
+        
+        <div class="verse-block">
+            <div class="original">
+              Mi 
+                <span class="tooltip-word">dici<span class="tooltip-content">io dico, tu dici, lui/lei dice, noi diciamo, voi dite, loro dicono</span></span>: 
+                "Sì, mercoledì"
+            </div>
+            <div class="translation">
+                Ты говоришь мне: "Да, в среду"
+            </div>
+        </div>
+
+        <div class="verse-block">
+            <div class="original">
+                <span class="tooltip-word">Leggera<span class="tooltip-content">leggEra — лёгкая </span></span> 
+              come le 
+                <span class="tooltip-word">bolle<span class="tooltip-content">bolle — пузырьки (мн.ч. от "bolla")</span></span> 
+                nell'aria
+            </div>
+            <div class="translation">
+                Лёгкая, как пузырьки в воздухе
+            </div>
+        </div>
+
+        <div class="verse-block">
+            <div class="original">
+                <span class="tooltip-word">Dimmi<span class="tooltip-content">dimmi = di' + mi -в утв.форме повелительного наклонения местоимения ставятся ПОСЛЕ глагола и пишутся слитно, в отриц. императиве можно выбирать:
+
+non mi credere/non credermi </span></span> 
+               di sì, e 
+                <span class="tooltip-word">credimi<span class="tooltip-content">credimi = credi + mi </span></span>
+            </div>
+            <div class="translation">
+                Скажи мне "да", и поверь мне
+            </div>
+        </div>
+
+        <div class="verse-block">
+            <div class="original">
+                <span class="tooltip-word">Saremo<span class="tooltip-content">saremo — мы будем (ESSERE(быть)—futuro semplice:io sarò, tu sarai, lui/lei sarà, noi saremo, voi sarete, loro saranno.)</span></span> 
+                come due bolle nell'aria
+                <span class="tooltip-word">frizzante<span class="tooltip-content">frizzante — шипучий, игристый (оканчивается на -e→во мн.ч.-i.)</span></span>
+            </div>
+            <div class="translation">
+                Мы будем как два пузырька в свежем воздухе
+            </div>
+        </div>
+
+        <!-- INTERLUDIO / ИНТЕРЛЮДИЯ -->
+        <div class="section-title"> [INTERLUDIO]</div>            </div>
+        </div>
+
+        <div class="verse-block">
+            <div class="original">
+                <span class="tooltip-word">Comunque<span class="tooltip-content">comunque — в любом случае, как бы то ни было</span></span>, 
+                <span class="tooltip-word">volevo<span class="tooltip-content">VOLERE(хотеть) — imperfetto:io volevo, tu volevi, lui/lei voleva, noi volevamo, voi volevate, loro volevano)</span></span> 
+                <span class="tooltip-word">solo<span class="tooltip-content"> solo — только, лишь</span></span> 
+                sapere se
+                <span class="tooltip-word">ci<span class="tooltip-content">ci — здесь: "в этом месте", "тут"</span></span> 
+                <span class="tooltip-word">fossi<span class="tooltip-content">fossi—ты был (мы не проходили,но это congiuntivo imperfetto от essere)</span></span>
+            </div>
+            <div class="translation">
+                В общем, я просто хотел узнать, была ли ты там
+            </div>
+        </div>
+
+        <div class="verse-block">
+            <div class="original">
+                Non 
+                <span class="tooltip-word">era<span class="tooltip-content">ESSERE(быть)—imperfetto:io ero, tu eri, lui/lei era, noi eravamo, voi eravate, loro erano</span></span> 
+                un  
+                <span class="tooltip-word">appuntamento<span class="tooltip-content">appuntamento—встреча, свидание(этимологически связано с punto=точка)</span></span> 
+            </div>
+            <div class="translation">
+                Это было не свидание 
+            </div>
+        </div>
+
+        <div class="verse-block">
+            <div class="original">
+            Ma tu non 
+                <span class="tooltip-word">mi hai risposto<span class="tooltip-content">в сложных временах(passato prossimo и др.) местоимения ставятся ПЕРЕД вспомогательным глаголом (avere/essere).</span></span> 
+            </div>
+            <div class="translation">
+                Но ты мне не ответила
+            </div>
+        </div>
+
+        <div class="verse-block">
+            <div class="original">
+                E adesso non so che fare
+        
+            </div>
+            <div class="translation">
+                И теперь я не знаю, что делать
+            </div>
+        </div>
+
+        <!-- PRE-RITORNELLO повтор -->
+        <div class="section-title">[PRE-RITORNELLO]</div>
+        
+        <div class="verse-block">
+            <div class="original">
+                Nella migliore delle ipotesi dirai di no
+            </div>
+            <div class="translation">
+                В лучшем случае ты скажешь "нет"
+            </div>
+        </div>
+
+        <div class="verse-block">
+            <div class="original">
+                Nella peggiore
+            </div>
+            <div class="translation">
+                В худшем...
+            </div>
+        </div>
+
+      
+     
+            </div>
+        </div>
+
+        <!-- RITORNELLO / ПРИПЕВ -->
+        <div class="section-title">[RITORNELLO]</div>
+        
+        <div class="verse-block">
+            <div class="original">
+              Mi 
+                <span class="tooltip-word">dici<span class="tooltip-content">io dico, tu dici, lui/lei dice, noi diciamo, voi dite, loro dicono</span></span>: 
+                "Sì, mercoledì"
+            </div>
+            <div class="translation">
+                Ты говоришь мне: "Да, в среду"
+            </div>
+        </div>
+
+        <div class="verse-block">
+            <div class="original">
+                <span class="tooltip-word">Leggera<span class="tooltip-content">leggEra — лёгкая </span></span> 
+              come le 
+                <span class="tooltip-word">bolle<span class="tooltip-content">bolle — пузырьки (мн.ч. от "bolla")</span></span> 
+                nell'aria
+            </div>
+            <div class="translation">
+                Лёгкая, как пузырьки в воздухе
+            </div>
+        </div>
+
+        <div class="verse-block">
+            <div class="original">
+                <span class="tooltip-word">Dimmi<span class="tooltip-content">dimmi = di' + mi (скажи мне, повелительное наклонение). В утвердительной форме повелительного наклонения местоимения ставятся ПОСЛЕ глагола и пишутся с ним слитно, в отриц. императиве можно выбирать:
+
+non mi credere/non credermi </span></span> 
+               di sì, e 
+                <span class="tooltip-word">credimi<span class="tooltip-content">credimi = credi + mi </span></span>
+            </div>
+            <div class="translation">
+                Скажи мне "да", и поверь мне
+            </div>
+        </div>
+
+        <div class="verse-block">
+            <div class="original">
+                <span class="tooltip-word">Saremo<span class="tooltip-content">saremo — мы будем (ESSERE(быть)—futuro semplice:io sarò, tu sarai, lui/lei sarà, noi saremo, voi sarete, loro saranno.)</span></span> 
+                come due bolle nell'aria
+                <span class="tooltip-word">frizzante<span class="tooltip-content">frizzante — шипучий, игристый (оканчивается на -e→во мн.ч.-i.)</span></span>
+            </div>
+            <div class="translation">
+                Мы будем как два пузырька в свежем воздухе
+            </div>
+        </div>
+
+</body>
+</html>
